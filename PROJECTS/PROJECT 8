@@ -1,0 +1,36 @@
+import sqlite3
+from twilio.rest import Client
+from datetime import datetime
+
+# Twilio credentials (replace with yours)
+account_sid = 'your_account_sid'
+auth_token = 'your_auth_token'
+client = Client(account_sid, auth_token)
+
+# Connect to DB
+conn = sqlite3.connect('attendance.db')
+cursor = conn.cursor()
+
+# Function to check and alert absences
+def check_absences(class_id, date):
+    # Get all students in class
+    cursor.execute("SELECT id, name, parent_phone FROM Students WHERE class = ?", (class_id,))
+    students = cursor.fetchall()
+    
+    for student in students:
+        student_id, name, phone = student
+        # Check if present
+        cursor.execute("SELECT status FROM Attendance WHERE student_id = ? AND date = ? AND class_id = ?", (student_id, date, class_id))
+        record = cursor.fetchone()
+        if not record or record[0] != 'Present':
+            # Send SMS
+            message = client.messages.create(
+                body=f"Alert: {name} was absent from class {class_id} on {date}.",
+                from_='+your_twilio_number',
+                to=phone
+            )
+            print(f"Alert sent to {phone}")
+
+# Example usage: Run at end of class
+check_absences('CS101', datetime.now().date())
+conn.close()

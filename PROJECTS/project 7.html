@@ -1,0 +1,397 @@
+"""THIS IS MY 7TH PYTHON PROJECT"""
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS AI Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+            100% {
+                transform: translateY(0px);
+            }
+        }
+        
+        @keyframes pulse {
+            0% {
+                opacity: 0.4;
+                transform: scale(0.95);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0.4;
+                transform: scale(0.95);
+            }
+        }
+        
+        @keyframes wave {
+            0% {
+                height: 10px;
+            }
+            50% {
+                height: 20px;
+            }
+            100% {
+                height: 10px;
+            }
+        }
+        
+        .float-animation {
+            animation: float 4s ease-in-out infinite;
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .voice-wave {
+            position: relative;
+        }
+        
+        .voice-wave::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            background: rgba(79, 70, 229, 0.5);
+            border-radius: 4px;
+            margin-left: 10px;
+            animation: wave 1s ease-in-out infinite;
+        }
+        
+        .voice-wave::before {
+            content: '';
+            position: absolute;
+            width: 4px;
+            background: rgba(79, 70, 229, 0.3);
+            border-radius: 4px;
+            margin-left: -10px;
+            animation: wave 1.2s ease-in-out infinite;
+            animation-delay: 0.2s;
+        }
+        
+        .message-transition {
+            transition: all 0.3s ease;
+        }
+        
+        .command-chip {
+            transition: all 0.2s ease;
+        }
+        
+        .command-chip:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .glow-border {
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+        }
+        
+        .terminal {
+            font-family: 'Courier New', monospace;
+            background-color: #1a1a1a;
+            color: #00ff00;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-white h-screen overflow-hidden">
+    <div class="container mx-auto px-4 h-full flex flex-col">
+        <!-- Top Status Bar -->
+        <div class="flex justify-between items-center py-3 border-b border-gray-700">
+            <div class="flex items-center space-x-2">
+                <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                <span class="text-sm ml-2 font-mono">nexus_ai.exe</span>
+            </div>
+            <div class="text-sm">
+                <span id="current-time" class="font-mono"></span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="h-2 w-2 rounded-full bg-blue-500 pulse-animation"></div>
+                <i class="fas fa-wifi text-gray-400"></i>
+                <i class="fas fa-battery-three-quarters text-gray-400"></i>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex flex-1 overflow-hidden">
+            <!-- Side Panel -->
+            <div class="w-64 bg-gray-800 border-r border-gray-700 p-4 hidden md:flex flex-col">
+                <div class="flex-1">
+                    <div class="text-center mb-8">
+                        <div class="mx-auto w-24 h-24 rounded-full bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center mb-3 glow-border float-animation">
+                            <i class="fas fa-robot text-4xl text-white"></i>
+                        </div>
+                        <h2 class="text-xl font-bold">NEXUS AI</h2>
+                        <p class="text-gray-400 text-sm">v2.5.1</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="p-3 rounded-lg bg-gray-700">
+                            <h3 class="text-sm font-semibold mb-2">MAIN MENU</h3>
+                            <ul class="space-y-2">
+                                <li class="flex items-center space-x-2 p-2 rounded hover:bg-gray-600 cursor-pointer">
+                                    <i class="fas fa-comment-alt w-5 text-blue-400"></i>
+                                    <span>Conversation</span>
+                                </li>
+                                <li class="flex items-center space-x-2 p-2 rounded hover:bg-gray-600 cursor-pointer">
+                                    <i class="fas fa-calendar-alt w-5 text-green-400"></i>
+                                    <span>Calendar</span>
+                                </li>
+                                <li class="flex items-center space-x-2 p-2 rounded hover:bg-gray-600 cursor-pointer">
+                                    <i class="fas fa-music w-5 text-purple-400"></i>
+                                    <span>Music</span>
+                                </li>
+                                <li class="flex items-center space-x-2 p-2 rounded hover:bg-gray-600 cursor-pointer">
+                                    <i class="fas fa-cog w-5 text-yellow-400"></i>
+                                    <span>Settings</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="p-3 rounded-lg bg-gray-700">
+                            <h3 class="text-sm font-semibold mb-2">QUICK COMMANDS</h3>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="command-chip bg-gray-600 p-2 rounded text-center text-xs cursor-pointer hover:bg-indigo-600">Weather</div>
+                                <div class="command-chip bg-gray-600 p-2 rounded text-center text-xs cursor-pointer hover:bg-indigo-600">News</div>
+                                <div class="command-chip bg-gray-600 p-2 rounded text-center text-xs cursor-pointer hover:bg-indigo-600">Reminders</div>
+                                <div class="command-chip bg-gray-600 p-2 rounded text-center text-xs cursor-pointer hover:bg-indigo-600">Joke</div>
+                                <div class="command-chip bg-gray-600 p-2 rounded text-center text-xs cursor-pointer hover:bg-indigo-600">Email</div>
+                                <div class="command-chip bg-gray-600 p-2 rounded text-center text-xs cursor-pointer hover:bg-indigo-600">Translate</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-gray-700">
+                    <div class="text-xs text-gray-400">
+                        <p>System: Online</p>
+                        <p>Uptime: <span id="uptime">0:00:00</span></p>
+                        <p>API: Connected</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Chat Area -->
+            <div class="flex-1 flex flex-col overflow-hidden">
+                <!-- Notification Area -->
+                <div id="notification-area" class="p-2 border-b border-gray-700 h-12 flex items-center overflow-hidden">
+                    <div id="notification" class="text-sm text-blue-400 whitespace-nowrap">
+                        NEXUS AI initialized and ready for commands. Say "Hey Nexus" or click the mic to begin.
+                    </div>
+                </div>
+
+                <!-- Chat Display -->
+                <div id="chat-display" class="flex-1 overflow-y-auto p-4 space-y-4">
+                    <!-- Welcome Message -->
+                    <div class="flex justify-start">
+                        <div class="max-w-3/4 bg-gray-800 rounded-t-xl rounded-br-xl p-4 message-transition">
+                            <div class="flex items-center mb-2">
+                                <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center mr-2">
+                                    <i class="fas fa-robot text-white text-sm"></i>
+                                </div>
+                                <span class="font-semibold">NEXUS AI</span>
+                            </div>
+                            <p>Hello, I'm NEXUS, your personal AI assistant. How can I assist you today?</p>
+                            <p class="mt-2 text-sm text-gray-400">Try saying or typing commands like:</p>
+                            <ul class="text-sm text-gray-400 ml-4 list-disc mt-1">
+                                <li>"What's the weather today?"</li>
+                                <li>"Set a reminder for 3 PM"</li>
+                                <li>"Tell me a joke"</li>
+                                <li>"Open Wikipedia"</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="p-4 border-t border-gray-700">
+                    <div class="flex items-center">
+                        <button id="voice-btn" class="w-12 h-12 flex items-center justify-center rounded-full bg-indigo-600 hover:bg-indigo-700 transition-all mr-3">
+                            <i class="fas fa-microphone text-white"></i>
+                        </button>
+                        <div class="flex-1 relative">
+                            <input id="user-input" type="text" class="w-full bg-gray-700 rounded-full py-4 px-5 pr-12 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Type your command or say 'Hey Nexus'...">
+                            <button id="send-btn" class="absolute right-3 top-3 text-gray-400 hover:text-white">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex justify-between mt-2 px-2">
+                        <div id="voice-status" class="text-xs text-gray-400"></div>
+                        <div class="text-xs text-gray-400">
+                            <span id="current-date"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="w-64 bg-gray-800 border-l border-gray-700 p-4 hidden lg:flex flex-col">
+                <div class="mb-6">
+                    <h3 class="text-sm font-semibold mb-2">ACTIVE TASKS</h3>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between py-1 px-2 bg-gray-700 rounded text-xs">
+                            <span>Weather Update</span>
+                            <span class="text-green-400">Active</span>
+                        </div>
+                        <div class="flex items-center justify-between py-1 px-2 bg-gray-700 rounded text-xs">
+                            <span>Calendar Sync</span>
+                            <span class="text-green-400">Active</span>
+                        </div>
+                        <div class="flex items-center justify-between py-1 px-2 bg-gray-700 rounded text-xs">
+                            <span>News Feed</span>
+                            <span class="text-yellow-400">Paused</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <h3 class="text-sm font-semibold mb-2">SYSTEM STATUS</h3>
+                    <div class="bg-gray-700 rounded p-2">
+                        <div class="mb-2">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span>CPU Usage</span>
+                                <span>24%</span>
+                            </div>
+                            <div class="w-full bg-gray-600 rounded-full h-2">
+                                <div class="bg-blue-500 h-2 rounded-full" style="width: 24%"></div>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span>Memory</span>
+                                <span>1.2/4 GB</span>
+                            </div>
+                            <div class="w-full bg-gray-600 rounded-full h-2">
+                                <div class="bg-purple-500 h-2 rounded-full" style="width: 30%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span>Network</span>
+                                <span>45 Mbps</span>
+                            </div>
+                            <div class="w-full bg-gray-600 rounded-full h-2">
+                                <div class="bg-green-500 h-2 rounded-full" style="width: 60%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-1">
+                    <h3 class="text-sm font-semibold mb-2">COMMAND TERMINAL</h3>
+                    <div class="terminal text-xs p-2 rounded h-40 overflow-y-auto mb-2">
+                        <p>> Initializing NEXUS AI system...</p>
+                        <p>> Loading neural networks... <span class="text-green-400">✓</span></p>
+                        <p>> Connecting to voice services... <span class="text-green-400">✓</span></p>
+                        <p>> Synchronizing databases... <span class="text-green-400">✓</span></p>
+                        <p>> System ready at <span id="terminal-time"></span></p>
+                        <p>> Listening for activation phrase...</p>
+                    </div>
+                    <input type="text" class="w-full bg-gray-900 border border-gray-600 rounded px-2 py-1 text-xs mt-1 font-mono focus:outline-none focus:ring-1 focus:ring-blue-500" placeholder="Enter command...">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM elements
+        const voiceBtn = document.getElementById('voice-btn');
+        const sendBtn = document.getElementById('send-btn');
+        const userInput = document.getElementById('user-input');
+        const chatDisplay = document.getElementById('chat-display');
+        const voiceStatus = document.getElementById('voice-status');
+        const notification = document.getElementById('notification');
+        const currentTime = document.getElementById('current-time');
+        const currentDate = document.getElementById('current-date');
+        const terminalTime = document.getElementById('terminal-time');
+        const uptimeDisplay = document.getElementById('uptime');
+
+        // Check for speech recognition support
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition;
+        let isListening = false;
+        let uptimeSeconds = 0;
+
+        // System responses
+        const systemResponses = {
+            'hello': "Hello there! How can I assist you today?",
+            'hey nexus': "Yes, I'm listening. How can I help?",
+            'time': `The current time is ${new Date().toLocaleTimeString()}.`,
+            'date': `Today is ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.`,
+            'weather': "The weather forecast shows sunny skies with a high of 76°F and a low of 62°F today.",
+            'joke': "Why don't scientists trust atoms? Because they make up everything!",
+            'reminder': "Sure, what should I remind you about and when?",
+            'news': "Here are the top headlines: 1) AI makes breakthrough in medical research 2) Global tech summit announced 3) New space telescope reveals stunning images",
+            'music': "Playing your favorite playlist. Would you like jazz, classical, or lo-fi?",
+            'default': "I didn't quite catch that. Try saying things like 'What's the weather?' or 'Set a reminder'."
+        };
+
+        // Initialize speech recognition if supported
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+            recognition.lang = 'en-US';
+
+            recognition.onstart = () => {
+                isListening = true;
+                voiceBtn.classList.add('bg-red-600', 'pulse-animation');
+                voiceStatus.textContent = 'Listening...';
+                showNotification("Listening for commands...");
+            };
+
+            recognition.onresult = (event) => {
+                const speechResult = event.results[0][0].transcript.toLowerCase();
+                userInput.value = speechResult;
+                processCommand(speechResult);
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Speech recognition error', event.error);
+                showNotification(`Error: ${event.error}`, 'red');
+                stopListening();
+            };
+
+            recognition.onend = () => {
+                if (isListening) {
+                    recognition.start(); // Continue listening
+                }
+            };
+        } else {
+            voiceBtn.disabled = true;
+            voiceStatus.textContent = 'Voice not supported in this browser';
+        }
+
+        // Update time and date
+        function updateDateTime() {
+            const now = new Date();
+            currentTime.textContent = now.toLocaleTimeString();
+            currentDate.textContent = now.toLocaleDateString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric'
+            });
+            terminalTime.textContent = now.toLocaleTimeString();
+        }
+
+        // Update uptime counter
+        function updateUptime() {
+            uptimeSeconds++;
+            const hours = Math.floor(uptimeSeconds / 360)
+        }
